@@ -1,0 +1,30 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-document-chatbot
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_MODEL: qwen2.5:14b-instruct
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - ./uploaded_docs:/app/uploaded_docs
+      - ./chroma_db_ollama:/app/chroma_db_ollama
+      - ./data:/app/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
